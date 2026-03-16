@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@3.4.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>FLIGHT BOOKING SYSTEM</title>
+  </head>
+  <body>
+    <nav>
+      <div class="nav__logo">Fly it</div>
+      <ul class="nav__links">
+        <li class="link"><a href="#">Home</a></li>
+        <li class="link"><a href="#">trips</a></li>
+        <li class="link"><a href="#" id="checkinLink">Check in</a></li>
+        <li class="link"><a href="#" id="seatsLink">Seats</a></li>
+        <li class="link"><a href="#" id="destinationsLink">Destinations</a></li>
+      </ul>
+      <button class="btn" id="contactBtn">Contact</button>
+    </nav>
+    <header class="section__container header__container">
+      <h1 class="section__header">Find And Book<br />A Great Experience</h1>
+      <img src="assets/plane.jpg" alt="header" />
+    </header>
+
+    <section class="section__container booking__container">
+      <div class="booking__nav">
+        <span>Economy Class</span>
+        <span>Business Class</span>
+        <span>First Class</span>
+      </div>
+      <form id="bookingForm">
+        <div class="form__group">
+          <span><i class="ri-map-pin-line"></i></span>
+          <div class="input__content">
+            <div class="input__group">
+              <select id="destination" required>
+                <option value="">Select destination</option>
+                <option value="Kenya">Kenya</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Tanzania">Tanzania</option>
+                <option value="Rwanda">Rwanda</option>
+                <option value="Burundi">Burundi</option>
+                <option value="South Sudan">South Sudan</option>
+                <option value="Dubai">Dubai</option>
+                <option value="China">China</option>
+                <option value="Paris">Paris</option>
+                <option value="Egypt">Egypt</option>
+              </select>
+              <label>Destination</label>
+            </div>
+            <p>Choose East African destination</p>
+          </div>
+        </div>
+        <div class="form__group">
+          <span><i class="ri-user-3-line"></i></span>
+          <div class="input__content">
+            <div class="input__group">
+              <input type="number" id="travellers" min="1" value="1" required />
+              <label>Travellers</label>
+            </div>
+            <p>Add guests</p>
+          </div>
+        </div>
+        <div class="form__group">
+          <span><i class="ri-calendar-line"></i></span>
+          <div class="input__content">
+            <div class="input__group">
+              <input type="date" id="departure" required />
+              <label>Departure</label>
+            </div>
+            <p>Add date</p>
+          </div>
+        </div>
+        <div class="form__group">
+          <span><i class="ri-calendar-line"></i></span>
+          <div class="input__content">
+            <div class="input__group">
+              <input type="date" id="returnDate" />
+              <label>Return</label>
+            </div>
+            <p>Add date (optional)</p>
+          </div>
+        </div>
+        <div class="form__group">
+          <p id="availableSeatsText">Available seats: select a destination</p>
+        </div>
+        <button class="btn" type="submit"><i class="ri-search-line"></i> Book</button>
+      </form>
+      <section id="tripsSection" class="section__container" style="margin-top:1.5rem;">
+        <h3>Your Trips</h3>
+        <div id="tripsList" class="memories__grid" style="min-height:80px;"></div>
+      </section>
+    </section>
+
+    <div id="checkinModal" class="modal hidden">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-content">
+        <button class="close-modal" id="closeCheckinModal">×</button>
+        <h2>Quick Check-in</h2>
+        <form id="checkinForm" class="checkin-form">
+          <div class="form__group">
+            <div class="input__group">
+              <label>Name</label>
+              <input type="text" id="checkinName" required />
+            </div>
+          </div>
+          <div class="form__group">
+            <div class="input__group">
+              <label>Reference Number</label>
+              <input type="text" id="checkinReference" required />
+            </div>
+          </div>
+          <div class="form__group">
+            <div class="input__group">
+              <label>Seat Number</label>
+              <input type="text" id="checkinSeat" required placeholder="e.g., 12A" />
+            </div>
+          </div>
+          <div class="form__group">
+            <div class="input__group">
+              <label>Location</label>
+              <input type="text" id="checkinLocation" required placeholder="Destination" />
+            </div>
+          </div>
+          <div class="form__group">
+            <div class="input__group">
+              <label>Transaction ID</label>
+              <input type="text" id="checkinTransaction" required placeholder="e.g., TX12345" />
+            </div>
+          </div>
+          <div class="form__group" style="grid-column:1/-1;">
+            <button class="btn" type="submit">Check In</button>
+          </div>
+          <p id="checkinResult" style="margin-top:0.75rem;color:var(--text-dark);"></p>
+        </form>
+      </div>
+    </div>
+
+    <div id="payModal" class="modal hidden">
+      <div class="modal-backdrop" id="payBackdrop"></div>
+      <div class="modal-content" style="max-width:480px;">
+        <button class="close-modal" id="closePayModal">×</button>
+        <h2>Payment</h2>
+        <p id="payTripInfo" style="margin-top:0.5rem; color:var(--text-dark);"></p>
+        <form id="payForm" style="display:grid; gap:0.8rem; margin-top:1rem;">
+          <label>Payment Method
+            <select id="payMethod" required style="width:100%; padding:0.6rem; border:1px solid #ccc; border-radius:0.4rem;">
+              <option value="">Select method</option>
+              <option value="mpesa">M-Pesa</option>
+              <option value="bank">Bank Transfer</option>
+              <option value="sendwave">Sendwave</option>
+              <option value="airtel">Airtel Money</option>
+              <option value="telkom">Telkom Money</option>
+            </select>
+          </label>
+          <label>Amount (KES)
+            <input id="payAmount" type="text" readonly style="width:100%; padding:0.6rem; border:1px solid #ccc; border-radius:0.4rem; background:#f0f0f0;" />
+          </label>
+          <label>Account/Phone
+            <input id="payAccount" type="text" placeholder="Enter account or phone" required style="width:100%; padding:0.6rem; border:1px solid #ccc; border-radius:0.4rem;" />
+          </label>
+          <button class="btn" type="submit">Pay Now</button>
+          <p id="payResult" style="margin-top:0.5rem;color:var(--text-dark);"></p>
+        </form>
+      </div>
+    </div>
+
+    <div id="destinationsModal" class="modal hidden">
+      <div class="modal-backdrop" id="destinationsBackdrop"></div>
+      <div class="modal-content">
+        <button class="close-modal" id="closeDestinationsModal">×</button>
+        <h2>Destinations</h2>
+        <ul style="margin-top:1rem; list-style:disc; padding-left:1.2rem; color:var(--text-dark);">
+          <li>Kenya</li>
+          <li>Uganda</li>
+          <li>Tanzania</li>
+          <li>Rwanda</li>
+          <li>Burundi</li>
+          <li>South Sudan</li>
+          <li>Dubai</li>
+          <li>China</li>
+          <li>Paris</li>
+          <li>Egypt</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="bookingSuccessModal" class="modal hidden">
+      <div class="modal-backdrop" id="bookingSuccessBackdrop"></div>
+      <div class="modal-content">
+        <button class="close-modal" id="closeBookingSuccessModal">×</button>
+        <h2>Booking Confirmed</h2>
+        <p id="bookingSuccessMessage" style="margin-top: 1rem;"></p>
+      </div>
+    </div>
+
+    <div id="seatsModal" class="modal hidden">
+      <div class="modal-backdrop" id="seatsBackdrop"></div>
+      <div class="modal-content">
+        <button class="close-modal" id="closeSeatsModal">×</button>
+        <h2>Available Seats</h2>
+        <div id="seatsList" style="margin-top:1rem; color:var(--text-dark);"></div>
+      </div>
+    </div>
+
+    <div id="bookRelaxModal" class="modal hidden">
+      <div class="modal-backdrop" id="bookRelaxBackdrop"></div>
+      <div class="modal-content" style="max-width:520px;">
+        <button class="close-modal" id="closeBookRelaxModal">×</button>
+        <h2>Book & Relax Travel Form</h2>
+        <form id="bookRelaxForm" style="display:grid; gap:0.8rem; margin-top:1rem;">
+          <label>Name
+            <input type="text" id="relaxName" required style="width:100%; padding:.6rem; border:1px solid #ccc; border-radius:.4rem;" />
+          </label>
+          <label>Destination
+            <select id="relaxDestination" required style="width:100%; padding:.6rem; border:1px solid #ccc; border-radius:.4rem;">
+              <option value="">Select destination</option>
+              <option>Kenya</option>
+              <option>Uganda</option>
+              <option>Tanzania</option>
+              <option>Rwanda</option>
+              <option>Burundi</option>
+              <option>South Sudan</option>
+            </select>
+          </label>
+          <label>Accommodation
+            <select id="relaxAccommodation" required style="width:100%; padding:.6rem; border:1px solid #ccc; border-radius:.4rem;">
+              <option value="">Select accommodation</option>
+              <option value="Standard">Standard</option>
+              <option value="Deluxe">Deluxe</option>
+              <option value="Suite">Suite</option>
+              <option value="Budget">Budget</option>
+            </select>
+          </label>
+          <label>Hotel
+            <select id="relaxHotel" required style="width:100%; padding:.6rem; border:1px solid #ccc; border-radius:.4rem;">
+              <option value="">Pick a hotel</option>
+              <option>Grand Voyager Hotel</option>
+              <option>Skyline Lodge</option>
+              <option>Safari Bliss Resort</option>
+              <option>Serenity Stay</option>
+              <option>African Star Hotel</option>
+            </select>
+          </label>
+          <label>After touchdown service
+            <select id="relaxAddOn" required style="width:100%; padding:.6rem; border:1px solid #ccc; border-radius:.4rem;">
+              <option value="">Select option</option>
+              <option value="Airport Pickup">Airport Pickup</option>
+              <option value="City Tour">City Tour</option>
+              <option value="Transfer to Hotel">Transfer to Hotel</option>
+              <option value="No Extra">No Extra</option>
+            </select>
+          </label>
+          <button class="btn" type="submit">Confirm Book & Relax</button>
+          <p id="relaxResult" style="margin-top:.5rem; color:var(--text-dark);"></p>
+        </form>
+      </div>
+    </div>
+
+    <div id="checklistModal" class="modal hidden">
+      <div class="modal-backdrop" id="checklistBackdrop"></div>
+      <div class="modal-content" style="max-width:440px;">
+        <button class="close-modal" id="closeChecklistModal">×</button>
+        <h2>Travel Necessities</h2>
+        <ul style="margin-top:1rem; color:var(--text-dark);">
+          <li>Passport + visa copies</li>
+          <li>Boarding passes / e-ticket</li>
+          <li>Vaccination certificate (COVID, yellow fever)</li>
+          <li>Travel insurance details</li>
+          <li>Credit card + local currency</li>
+          <li>Phone charger + power adapter</li>
+          <li>Face mask + sanitizer</li>
+          <li>Comfort kit (earplugs, eye mask, neck pillow)</li>
+          <li>Local SIM card or roaming plan</li>
+          <li>Emergency contacts + hotel reservation details</li>
+        </ul>
+      </div>
+    </div>
+
+
+    <section class="section__container plan__container">
+      <p class="subheader">TRAVEL SUPPORT</p>
+      <h2 class="section__header">Plan your travel with confidence</h2>
+      <p class="description">
+        Find help with your bookings and travel plans, and seee what to expect
+        along your journey.
+      </p>
+      <div class="plan__grid">
+        <div class="plan__content">
+          <span class="number">01</span>
+          <h4>Travel Requirements for Dubai</h4>
+          <p>
+            Stay informed and prepared for your trip to Dubai with essential
+            travel requirements, ensuring a smooth and hassle-free experience in
+            this vibrant and captivating city.
+          </p>
+          <span class="number">02</span>
+          <h4>Multi-risk travel insurance</h4>
+          <p>
+            Comprehensive protection for your peace of mind, covering a range of
+            potential travel risks and unexpected situations.
+          </p>
+          <span class="number">03</span>
+          <h4>Travel Requirements by destinations</h4>
+          <p>
+            Stay informed and plan your trip with ease, as we provide up-to-date
+            information on travel requirements specific to your desired
+            destinations.
+          </p>
+        </div>
+        <div class="plan__image">
+          <img src="assets/airplanesu.jpg" alt="plan" />
+          <img src="assets/plane.jpg" alt="plan" />
+          <img src="assets/images.jpg" alt="plan" />
+        </div>
+      </div>
+    </section>
+
+    <section class="memories">
+      <div class="section__container memories__container">
+        <div class="memories__header">
+          <h2 class="section__header">
+            Travel to make memories all around the world
+          </h2>
+          <button class="view__all">View All</button>
+        </div>
+        <div class="memories__grid">
+          <div class="memories__card">
+            <span><i class="ri-calendar-2-line"></i></span>
+            <h4>Book & relax</h4>
+            <p>
+              With "Book and Relax," you can sit back, unwind, and enjoy the
+              journey while we take care of everything else.
+            </p>
+            <button class="btn" id="bookRelaxBtn">Book & Relax</button>
+          </div>
+          <div class="memories__card">
+            <span><i class="ri-shield-check-line"></i></span>
+            <h4>Smart Checklist</h4>
+            <p>
+              Introducing Smart Checklist with us, the innovative solution
+              revolutionizing the way you travel with our airline.
+            </p>
+            <button class="btn" id="checklistBtn">View Checklist</button>
+          </div>
+          <div class="memories__card">
+            <span><i class="ri-bookmark-2-line"></i></span>
+            <h4>Save More</h4>
+            <p>
+              From discounted ticket prices to exclusive promotions and deals,
+              we prioritize affordability without compromising on quality.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section__container lounge__container">
+      <div class="lounge__image">
+        <img src="assets/al.jpg" alt="lounge" />
+        <img src="assets/alone.jpg" alt="lounge" />
+      </div>
+      <div class="lounge__content">
+        <h2 class="section__header">Unaccompanied Minor Lounge</h2>
+        <div class="lounge__grid">
+          <div class="lounge__details">
+            <h4>Experience Tranquility</h4>
+            <p>
+              Serenity Haven offers a tranquil escape, featuring comfortable
+              seating, calming ambiance, and attentive service.
+            </p>
+          </div>
+          <div class="lounge__details">
+            <h4>Elevate Your Experience</h4>
+            <p>
+              Designed for discerning travelers, this exclusive lounge offers
+              premium amenities, assistance, and private workspaces.
+            </p>
+          </div>
+          <div class="lounge__details">
+            <h4>A Welcoming Space</h4>
+            <p>
+              Creating a family-friendly atmosphere, The Family Zone is the
+              perfect haven for parents and children.
+            </p>
+          </div>
+          <div class="lounge__details">
+            <h4>A Culinary Delight</h4>
+            <p>
+              Immerse yourself in a world of flavors, offering international
+              cuisines, gourmet dishes, and carefully curated beverages.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section__container travellers__container">
+      <h2 class="section__header">Best travellers of the month</h2>
+      <div class="travellers__grid">
+        <div class="travellers__card">
+          <img src="assets/dubai.jpg" alt="traveller" />
+          <div class="travellers__card__content">
+            <img src="assets/makena.jpeg" alt="" />
+            <h4>Makena</h4>
+            <p>Dubai</p>
+          </div>
+        </div>
+        <div class="travellers__card">
+          <img src="assets/paris.jpg" alt="traveller" />
+          <div class="travellers__card__content">
+            <img src="assets/abhishek.jpeg" alt="" />
+            <h4>Abhishek</h4>
+            <p>Paris</p>
+          </div>
+        </div>
+        <div class="travellers__card">
+          <img src="assets/egypt.jpg" alt="traveller" />
+          <div class="travellers__card__content">
+            <img src="assets/rodrick.jpeg" alt="" />
+            <h4>Rodrick</h4>
+            <p>Egypt</p>
+          </div>
+        </div>
+        <div class="travellers__card">
+          <img src="assets/china.jpg" alt="traveller" />
+          <div class="travellers__card__content">
+            <img src="assets/hanan.jpeg" alt="" />
+            <h4>Hanan</h4>
+            <p>China</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="subscribe">
+      <div class="section__container subscribe__container">
+        <h2 class="section__header">Subscribe newsletter & get latest news</h2>
+        <form class="subscribe__form">
+          <input type="text" placeholder="Enter your email here" />
+          <button class="btn">Subscribe</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="section__container footer__container">
+        <div class="footer__col">
+          <h3>Fly it</h3>
+          <p>
+            Where Excellence Takes Flight. With a strong commitment to customer
+            satisfaction and a passion for air travel, Flivan Airlines offers
+            exceptional service and seamless journeys.
+          </p>
+          <p>
+            From friendly smiles to state-of-the-art aircraft, we connect the
+            world, ensuring safe, comfortable, and unforgettable experiences.
+          </p>
+        </div>
+        <div class="footer__col">
+          <h4>INFORMATION</h4>
+          <p>Home</p>
+          <p>About</p>
+          <p>Offers</p>
+          <p>Seats</p>
+          <p>Destinations</p>
+        </div>
+        <div class="footer__col">
+          <h4>CONTACT</h4>
+          <p>Support</p>
+          <p>Media</p>
+          <p>Socials</p>
+        </div>
+      </div>
+      <div class="section__container footer__bar">
+        <p>Copyright © GROUP 4 All rights reserved.</p>
+        <div class="socials">
+          <span><i class="ri-facebook-fill"></i></span>
+          <span><i class="ri-twitter-fill"></i></span>
+          <span><i class="ri-instagram-line"></i></span>
+          <span><i class="ri-youtube-fill"></i></span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const seatsByCountry = {
+        Kenya: 20,
+        Uganda: 15,
+        Tanzania: 18,
+        Rwanda: 12,
+        Burundi: 10,
+        'South Sudan': 8,
+      };
+
+      const tripsKey = 'group4Trips';
+      let trips = [];
+      let selectedPayTrip = null;
+
+      function updateAvailableSeats() {
+        const destination = document.getElementById('destination').value;
+        const availableSeatsText = document.getElementById('availableSeatsText');
+
+        if (!destination) {
+          availableSeatsText.textContent = 'Available seats: select a destination';
+          return;
+        }
+
+        const count = seatsByCountry[destination] ?? 0;
+        availableSeatsText.textContent = `Available seats in ${destination}: ${count}`;
+      }
+
+      function renderTrips() {
+        const tripsList = document.getElementById('tripsList');
+        tripsList.innerHTML = '';
+
+        if (!trips.length) {
+          tripsList.innerHTML = '<p style="margin: 0;">No trips booked yet.</p>';
+          return;
+        }
+
+        trips.forEach((trip, index) => {
+          const card = document.createElement('div');
+          card.className = 'memories__card';
+          card.innerHTML = `
+            <h4>${trip.destination}</h4>
+            <p>Ticket ID: ${trip.ticketId}</p>
+            <p>Reference: ${trip.referenceNumber}</p>
+            <p>Price: KES ${trip.price.toLocaleString()}</p>
+            <p>Departure: ${trip.departureDate}</p>
+            <p>Return: ${trip.returnDate || 'N/A'}</p>
+            <p>Travellers: ${trip.travellers}</p>
+            <p>Booked at: ${new Date(trip.bookedAt).toLocaleString()}</p>
+            <p>Status: ${trip.paid ? 'Paid' : 'Unpaid'}</p>
+            <button class="btn" style="font-size:0.8rem; margin-top:0.5rem;" data-action="pay" data-index="${index}">Pay</button>
+            <button class="btn" style="font-size:0.8rem; margin-top:0.5rem; margin-left:0.5rem;" data-action="cancel" data-index="${index}">Cancel</button>
+          `;
+          const payBtn = card.querySelector('button[data-action="pay"]');
+          const cancelBtn = card.querySelector('button[data-action="cancel"]');
+          cancelBtn.addEventListener('click', () => {
+            const confirmCancel = confirm('Cancel this booking?');
+            if (!confirmCancel) return;
+            seatsByCountry[trip.destination] += trip.travellers;
+            trips.splice(index, 1);
+            localStorage.setItem(tripsKey, JSON.stringify(trips));
+            renderTrips();
+            updateAvailableSeats();
+          });
+
+          payBtn.addEventListener('click', () => {
+            document.getElementById('payTripInfo').textContent = `Pay KES ${trip.price.toLocaleString()} for ${trip.destination} (Ref: ${trip.referenceNumber})`;
+            document.getElementById('payAmount').value = trip.price;
+            document.getElementById('payAccount').value = '';
+            document.getElementById('payResult').textContent = '';
+            document.getElementById('payModal').classList.remove('hidden');
+            selectedPayTrip = trip;
+          });
+
+          tripsList.appendChild(card);
+        });
+      }
+
+      function loadTrips() {
+        const stored = localStorage.getItem(tripsKey);
+        if (!stored) return;
+
+        try {
+          trips = JSON.parse(stored);
+          trips.forEach((t) => {
+            if (seatsByCountry[t.destination] !== undefined) {
+              seatsByCountry[t.destination] -= t.travellers;
+            }
+          });
+        } catch (error) {
+          console.warn('Error loading trips', error);
+          trips = [];
+        }
+      }
+
+      document.getElementById('contactBtn').addEventListener('click', function () {
+        alert('Group 4 contact:\nEmail: group4@gmail.com\nPhone: 0743439944');
+      });
+
+      document.getElementById('destination').addEventListener('change', updateAvailableSeats);
+
+      function loadCheckedIn() {
+        const data = localStorage.getItem('group4CheckedIn') || '[]';
+        return JSON.parse(data);
+      }
+
+      function saveCheckedIn(list) {
+        localStorage.setItem('group4CheckedIn', JSON.stringify(list));
+      }
+
+      document.getElementById('checkinLink').addEventListener('click', function (event) {
+        event.preventDefault();
+        document.getElementById('checkinModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeCheckinModal').addEventListener('click', function () {
+        document.getElementById('checkinModal').classList.add('hidden');
+      });
+
+      document.getElementById('modalBackdrop').addEventListener('click', function () {
+        document.getElementById('checkinModal').classList.add('hidden');
+      });
+
+      document.getElementById('destinationsLink').addEventListener('click', function (event) {
+        event.preventDefault();
+        document.getElementById('destinationsModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeDestinationsModal').addEventListener('click', function () {
+        document.getElementById('destinationsModal').classList.add('hidden');
+      });
+
+      document.getElementById('destinationsBackdrop').addEventListener('click', function () {
+        document.getElementById('destinationsModal').classList.add('hidden');
+      });
+
+      document.getElementById('seatsLink').addEventListener('click', function (event) {
+        event.preventDefault();
+        const seatsList = document.getElementById('seatsList');
+        seatsList.innerHTML = '';
+
+        const availableDestinations = Object.keys(seatsByCountry).filter((k) => seatsByCountry[k] > 0);
+        if (!availableDestinations.length) {
+          seatsList.innerHTML = '<p>No seats available in any destination right now.</p>';
+        } else {
+          availableDestinations.forEach((country) => {
+            const count = seatsByCountry[country];
+            seatsList.innerHTML += `
+              <div style="margin-bottom:0.75rem;">
+                <strong>${country}: ${count} seats left</strong>
+              </div>
+            `;
+          });
+        }
+
+        document.getElementById('seatsModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeSeatsModal').addEventListener('click', function () {
+        document.getElementById('seatsModal').classList.add('hidden');
+      });
+
+      document.getElementById('seatsBackdrop').addEventListener('click', function () {
+        document.getElementById('seatsModal').classList.add('hidden');
+      });
+
+      document.getElementById('checkinForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('checkinName').value.trim();
+        const reference = document.getElementById('checkinReference').value.trim();
+        const seat = document.getElementById('checkinSeat').value.trim();
+        const location = document.getElementById('checkinLocation').value.trim();
+        const transactionId = document.getElementById('checkinTransaction').value.trim();
+        const result = document.getElementById('checkinResult');
+
+        if (!name || !reference || !seat || !location || !transactionId) {
+          result.textContent = 'All fields are required.';
+          result.style.color = 'red';
+          return;
+        }
+
+        const trip = trips.find((t) => t.referenceNumber === reference && t.destination.toLowerCase() === location.toLowerCase());
+        if (!trip) {
+          result.textContent = 'No booking found for that reference and location.';
+          result.style.color = 'red';
+          return;
+        }
+
+        let checkedInList = loadCheckedIn();
+        const alreadyChecked = checkedInList.find((c) => c.referenceNumber === reference);
+        if (alreadyChecked) {
+          result.textContent = `Already checked in for ${reference}. Seat: ${alreadyChecked.seatNumber}.`;
+          result.style.color = 'green';
+          return;
+        }
+
+        const checkinItem = {
+          name,
+          referenceNumber: reference,
+          seatNumber: seat,
+          location,
+          transactionId,
+          checkedAt: new Date().toISOString(),
+        };
+
+        checkedInList.push(checkinItem);
+        saveCheckedIn(checkedInList);
+
+        result.textContent = `Check-in successful for ${name}. Ref: ${reference}, Seat: ${seat}, Location: ${location}.`;
+        result.style.color = 'green';
+        e.target.reset();
+        document.getElementById('checkinModal').classList.add('hidden');
+      });
+
+      document.getElementById('closePayModal').addEventListener('click', function () {
+        document.getElementById('payModal').classList.add('hidden');
+      });
+
+      document.getElementById('payBackdrop').addEventListener('click', function () {
+        document.getElementById('payModal').classList.add('hidden');
+      });
+
+      document.getElementById('payForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const method = document.getElementById('payMethod').value;
+        const amount = document.getElementById('payAmount').value;
+        const account = document.getElementById('payAccount').value.trim();
+        const payResult = document.getElementById('payResult');
+
+        if (!method || !account) {
+          payResult.textContent = 'Please select payment method and enter account/phone.';
+          payResult.style.color = 'red';
+          return;
+        }
+
+        if (!selectedPayTrip) {
+          payResult.textContent = 'No trip selected for payment.';
+          payResult.style.color = 'red';
+          return;
+        }
+
+        if (!selectedPayTrip.seatNumber) {
+          const row = Math.floor(Math.random() * 30) + 1;
+          const seatLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+          const seatLetter = seatLetters[Math.floor(Math.random() * seatLetters.length)];
+          selectedPayTrip.seatNumber = `${row}${seatLetter}`;
+        }
+
+        selectedPayTrip.paid = true;
+        localStorage.setItem(tripsKey, JSON.stringify(trips));
+        payResult.textContent = `Payment of KES ${amount} received via ${method.toUpperCase()}. Seat assigned: ${selectedPayTrip.seatNumber}.`;
+        payResult.style.color = 'green';
+
+        setTimeout(() => {
+          document.getElementById('payModal').classList.add('hidden');
+          renderTrips();
+        }, 1200);
+      });
+
+      document.getElementById('checklistBtn').addEventListener('click', function () {
+        document.getElementById('checklistModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeChecklistModal').addEventListener('click', function () {
+        document.getElementById('checklistModal').classList.add('hidden');
+      });
+
+      document.getElementById('checklistBackdrop').addEventListener('click', function () {
+        document.getElementById('checklistModal').classList.add('hidden');
+      });
+
+      document.getElementById('closeBookingSuccessModal').addEventListener('click', function () {
+        document.getElementById('bookingSuccessModal').classList.add('hidden');
+      });
+
+      document.getElementById('bookingSuccessBackdrop').addEventListener('click', function () {
+        document.getElementById('bookingSuccessModal').classList.add('hidden');
+      });
+
+      document.getElementById('bookRelaxBtn').addEventListener('click', function () {
+        document.getElementById('bookRelaxModal').classList.remove('hidden');
+      });
+
+      document.getElementById('closeBookRelaxModal').addEventListener('click', function () {
+        document.getElementById('bookRelaxModal').classList.add('hidden');
+      });
+
+      document.getElementById('bookRelaxBackdrop').addEventListener('click', function () {
+        document.getElementById('bookRelaxModal').classList.add('hidden');
+      });
+
+      document.getElementById('bookRelaxForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('relaxName').value.trim();
+        const destination = document.getElementById('relaxDestination').value;
+        const accommodation = document.getElementById('relaxAccommodation').value;
+        const hotel = document.getElementById('relaxHotel').value;
+        const afterTouch = document.getElementById('relaxAddOn').value;
+        const result = document.getElementById('relaxResult');
+
+        if (!name || !destination || !accommodation || !hotel || !afterTouch) {
+          result.textContent = 'All fields are required for Book & Relax.';
+          result.style.color = 'red';
+          return;
+        }
+
+        const relaxEntry = {
+          name,
+          destination,
+          accommodation,
+          hotel,
+          afterTouch,
+          createdAt: new Date().toISOString(),
+        };
+
+        const existing = JSON.parse(localStorage.getItem('bookRelaxEntries') || '[]');
+        existing.push(relaxEntry);
+        localStorage.setItem('bookRelaxEntries', JSON.stringify(existing));
+
+        result.textContent = `Saved: ${name}, ${destination}, ${accommodation}, ${hotel}, after landing: ${afterTouch}.`;
+        result.style.color = 'green';
+        e.target.reset();
+        document.getElementById('bookRelaxModal').classList.add('hidden');
+      });
+
+      document.getElementById('bookingForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const destination = document.getElementById('destination').value;
+        const travellers = Number(document.getElementById('travellers').value);
+        const departureDate = document.getElementById('departure').value;
+        const returnDate = document.getElementById('returnDate').value;
+
+        if (travellers === 0) {
+          alert('Booking not confirmed: No travellers specified.');
+          return;
+        }
+
+        if (travellers > 15) {
+          alert('Less seats available: Please book 15 or fewer travellers.');
+          return;
+        }
+
+        if (!destination || !departureDate || !travellers || travellers < 1) {
+          alert('Please fill all required fields correctly.');
+          return;
+        }
+
+        const available = seatsByCountry[destination] ?? 0;
+        if (travellers > available) {
+          alert(`Only ${available} seats available in ${destination}. Please select fewer travellers or another destination.`);
+          return;
+        }
+
+        seatsByCountry[destination] -= travellers;
+
+        const ticketId = `TK-${Date.now()}-${Math.floor(Math.random() * 900000 + 100000)}`;
+        const referenceNumber = `REF-${Math.floor(Math.random() * 900000 + 100000)}`;
+
+        const steps = [55000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 95000, 100000, 105000, 110000];
+        const price = steps[Math.floor(Math.random() * steps.length)];
+
+        const trip = {
+          ticketId,
+          referenceNumber,
+          destination,
+          travellers,
+          departureDate,
+          returnDate: returnDate || null,
+          price,
+          bookedAt: new Date().toISOString(),
+        };
+
+        trips.push(trip);
+        localStorage.setItem(tripsKey, JSON.stringify(trips));
+
+        const bookingMessage = `Booked ${travellers} seat(s) to ${destination} on ${departureDate}. Ticket: ${ticketId}, Reference: ${referenceNumber}`;
+        document.getElementById('bookingSuccessMessage').textContent = bookingMessage;
+        document.getElementById('bookingSuccessModal').classList.remove('hidden');
+
+        renderTrips();
+        updateAvailableSeats();
+
+        document.getElementById('bookingForm').reset();
+        document.getElementById('travellers').value = '1';
+      });
+
+      loadTrips();
+      renderTrips();
+      updateAvailableSeats();
+    </script>
+  </body>
+</html>
